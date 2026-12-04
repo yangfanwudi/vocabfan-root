@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>为什么铲雷是长按，而不是点击？| 数独扫雷</title>
+<meta name="description" content="铲雷为什么设计成长按：读 600ms 计时器、10px 移动容差和 pointer 事件代码，附 6 项浏览器实测记录，以及键盘铲雷缺失等两个待修问题。">
+<meta name="robots" content="index,follow">
+<meta name="google-site-verification" content="fCkfI7h9OU4tstCwhGj9X18s-qxIKQ5c6J4GNo-vES8">
+<meta name="msvalidate.01" content="6A747E1B3899C3206CFA20ED4156CDBF">
+<link rel="canonical" href="https://vocabfan.online/long-press-interaction.html">
+<link rel="alternate" type="application/rss+xml" title="数独扫雷博客 RSS" href="https://vocabfan.online/feed.xml">
+<meta name="theme-color" content="#0f0c29">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<meta property="og:site_name" content="数独扫雷">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="为什么铲雷是长按，而不是点击？| 数独扫雷">
+<meta property="og:description" content="铲雷为什么设计成长按：读 600ms 计时器、10px 移动容差和 pointer 事件代码，附 6 项浏览器实测记录，以及键盘铲雷缺失等两个待修问题。">
+<meta property="og:url" content="https://vocabfan.online/long-press-interaction.html">
+<meta property="og:image" content="https://vocabfan.online/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="数独扫雷站点封面：深色背景上的金色 3D 数独网格">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="为什么铲雷是长按，而不是点击？| 数独扫雷">
+<meta name="twitter:description" content="铲雷为什么设计成长按：读 600ms 计时器、10px 移动容差和 pointer 事件代码，附 6 项浏览器实测记录，以及键盘铲雷缺失等两个待修问题。">
+<meta name="twitter:image" content="https://vocabfan.online/assets/og-cover.jpg">
+<link rel="stylesheet" href="style.css?v=4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"为什么铲雷是长按，而不是点击？","description":"长按铲雷的交互设计依据：600ms 计时器、10px 移动容差、pointer 事件代码路径与浏览器实测记录，以及键盘铲雷缺失、reduced-motion 反馈消失两个待修问题。","inLanguage":"zh-CN","datePublished":"2026-12-03","dateModified":"2026-12-03","author":{"@type":"Person","name":"yangfanwudi"},"mainEntityOfPage":"https://vocabfan.online/long-press-interaction.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://vocabfan.online/"},{"@type":"ListItem","position":2,"name":"博客","item":"https://vocabfan.online/blog.html"},{"@type":"ListItem","position":3,"name":"为什么铲雷是长按"}]}</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="index.html"><span class="brand__mark">🧩</span><span>数独扫雷</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="index.html">游戏</a>
+      <a href="how-to-play.html">玩法</a>
+      <a href="strategies.html">技巧</a>
+      <a href="blog.html" class="active" aria-current="page">博客</a>
+      <a href="all.html">全部作品</a>
+      <a href="about.html">关于</a>
+      <a href="feedback.html">反馈</a>
+    </nav>
+    <a class="header-cta" href="index.html#game">开始玩</a>
+  </div>
+</header>
+<main class="page">
+  <p class="crumbs"><a href="index.html">首页</a> / <a href="blog.html">博客</a> / 长按铲雷交互</p>
+  <h1>为什么铲雷是长按，而不是点击？</h1>
+  <p class="article-meta">2026-12-03 发布 · 2026-12-03 更新 · yangfanwudi · 约 5 分钟</p>
+  <p class="page-lead">在这个游戏里，一次误铲的代价是一整局。长按不是手感偏好，而是把“我要铲雷”从一个轻点升级成一个需要按住半秒的明确动作。这篇用实际代码和浏览器实测讲清 600ms 与 10px 这两个数字，也如实列出还没做的地方：键盘铲雷缺失、系统级长按菜单的处理，都还没有真实设备的实测记录。</p>
+
+  <h2>一、点击的问题：误触成本不对称</h2>
+  <p>铲雷条件不满足时长按会直接结束本局（index.html:1073-1083）。也就是说，铲雷是全局风险最高的输入之一。如果它绑在单击上，玩家在快速填数、滚动页面、或者手指本来就落在盘面上时，一次无意识的轻点就可能整局报废。长按把“意图”显式化：按住约 0.6 秒才算数，中途松手或滑动都会取消。需要说明：这是交互设计推理，本站没有任何用户行为数据，不会声称“用户更喜欢长按”。</p>
+
+  <h2>二、代码里长按怎么实现</h2>
+  <p>每个格子绑了五个 pointer 事件（index.html:677-701）：</p>
+  <ul>
+    <li><code>pointerdown</code>：先过三道门槛——只响应主键（<code>e.button !== 0</code> 直接返回）、标记模式和放大镜模式下无效、只有空格才可能藏雷（有数字的格子长按无意义）。通过后记录起点，加 <code>pressing</code> 类，并启动 600ms 的 <code>setTimeout</code> 计时器。</li>
+    <li><code>pointermove</code>：按住期间位移超过 10px 视为滚动或拖动，取消长按。</li>
+    <li><code>pointerup</code> / <code>pointerleave</code> / <code>pointercancel</code>：任何一个先到，都清掉计时器。</li>
+  </ul>
+  <p>触屏长按常会弹出系统右键菜单，所以网格上还挂了一层 <code>contextmenu</code> 屏蔽（index.html:1270）。按住时的视觉反馈是一个环形填充动画 <code>pressFill</code>，时长与计时器同步为 0.6s（style.css:705-720）。</p>
+  <p>选用 Pointer Events 而不是分别写 touchstart/mousedown，本身也是一个取舍：鼠标、触屏、手写笔统一成一条事件路径，上面这组监听器不用为每种输入写一遍，铲雷行为在三种输入下天然一致——下面的实测里，<code>pointerType:'touch'</code> 与鼠标走的是同一份代码。</p>
+
+  <h2>三、浏览器实测记录</h2>
+  <p>2026-12-03 我在 Windows 10 的 Chromium（站点内嵌浏览器，1280×720 视口）里，用合成 PointerEvent 驱动页面上真实注册的事件监听器（未打桩、未改代码），在固定种子的困难局（mulberry32(20261203)，10 雷）上逐项验证：</p>
+  <table>
+    <tr><th>操作</th><th>预期</th><th>实测</th></tr>
+    <tr><td>按下 200ms 后松手</td><td>不铲雷</td><td>通过（雷数保持 10）</td></tr>
+    <tr><td>按住 ≥600ms 后松手</td><td>触发铲雷</td><td>通过（雷数 10→9，得 1 个放大镜）</td></tr>
+    <tr><td>按住中途移动 20px</td><td>取消</td><td>通过（位移 21.5px &gt; 10px 容差）</td></tr>
+    <tr><td>按住中途收到 <code>pointercancel</code></td><td>取消</td><td>通过</td></tr>
+    <tr><td>右键 <code>pointerdown</code>（button=2）</td><td>忽略</td><td>通过</td></tr>
+    <tr><td><code>pointerType:'touch'</code> 长按</td><td>与鼠标同路径</td><td>通过（同一监听器）</td></tr>
+    <tr><td>网格上右键 <code>contextmenu</code></td><td>默认行为被阻止</td><td>通过（defaultPrevented = true）</td></tr>
+  </table>
+  <p>两个如实的备注。第一，触屏数据来自 Chromium 的触摸事件类型模拟，<b>没有在物理手机或平板上做过实测</b>，这一条列入待办。第二，测试窗格处于后台时 <code>document.hidden = true</code>，浏览器把页面计时器钳制到约 1 秒，600ms 的铲雷计时器会延迟触发——这是测试环境的伪影（真实玩家前台游玩不受影响），但也说明这个计时器依赖页面计时器精度。</p>
+  <p>顺带量了一下格子尺寸：桌面视口下 53×53 CSS px，高于无障碍指引的 44×44 触摸目标下限。</p>
+
+  <h2>四、两个待修的缺口</h2>
+  <ul>
+    <li><b>键盘无法铲雷。</b>全局键盘处理只覆盖数字 1-9、退格/删除/0 和方向键（index.html:1235-1262），没有任何按键可以触发铲雷。当前版本里，铲雷这个核心动作只有指针用户能完成，键盘与辅助技术用户玩不了带雷模式。记为待修：计划给选中空格加一个明确的按键（如 Shift+S）或“铲雷”按钮作为可发现的替代方式。</li>
+    <li><b>reduced-motion 下反馈消失。</b>站点样式表在 <code>prefers-reduced-motion: reduce</code> 时把所有动画钳到 0.01ms（style.css:920-923），按住时的环形进度动画随之消失；但铲雷计时器是 JS 的 600ms，照常运行。结果是最需要“看得见的等待”的场景里反而没有进度指示。普通环境下实测动画时长 0.6s、名称 pressFill，功能正常。记为待修：给该场景加一个非动画的静态提示。</li>
+  </ul>
+
+  <h2>五、边界情况</h2>
+  <ul>
+    <li>长按<b>没有雷</b>的格子：只弹“这格没有地雷”提示，不结束游戏（index.html:1039-1042）。</li>
+    <li>长按<b>有数字</b>的格子：完全无响应（题目格或已填格不进入长按流程）。</li>
+    <li>标记模式、放大镜模式、游戏结束后：长按一律无效。</li>
+    <li>长按 600ms 内松手等于取消——这是特性不是 bug，误触的后悔窗口就靠它。</li>
+  </ul>
+
+  <h2>相关阅读</h2>
+  <ul class="related">
+    <li><a href="how-to-play.html">数独扫雷怎么玩？完整规则与铲雷条件</a></li>
+    <li><a href="design-rule-3.html">为什么铲雷要求同宫至少 3 个正确数字？</a></li>
+    <li><a href="common-mistakes.html">新手最常犯的 6 个错误</a></li>
+  </ul>
+
+  <div class="share">
+    <span>分享：</span>
+    <a href="https://twitter.com/intent/tweet?text=%E4%B8%BA%E4%BB%80%E4%B9%88%E9%93%B2%E9%9B%B7%E6%98%AF%E9%95%BF%E6%8C%89%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E7%82%B9%E5%87%BB%EF%BC%9F&amp;url=https%3A%2F%2Fvocabfan.online%2Flong-press-interaction.html" target="_blank" rel="noopener">X / Twitter</a>
+    <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fvocabfan.online%2Flong-press-interaction.html" target="_blank" rel="noopener">Reddit</a>
+    <a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fvocabfan.online%2Flong-press-interaction.html" target="_blank" rel="noopener">微博</a>
+    <button type="button" class="copy-link" data-url="https://vocabfan.online/long-press-interaction.html">复制链接</button>
+  </div>
+
+  <div class="cta">
+    <a class="btn btn--primary" href="index.html#game">去试一次长按</a>
+    <a class="btn btn--ghost" href="design-rule-3.html">看铲雷的数字条件</a>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div>
+      <h3>数独扫雷</h3>
+      <p>填数独 · 躲地雷。纯前端运行的免费在线小游戏，无需登录，题目每局现场生成。</p>
+    </div>
+    <div>
+      <h3>玩</h3>
+      <a href="index.html#game">在线游戏</a>
+      <a href="how-to-play.html">玩法规则</a>
+      <a href="strategies.html">数独技巧</a>
+      <a href="17-clues.html">17 数数独</a>
+      <a href="daily-sudoku.html">每日挑战</a>
+      <a href="sudoku-minesweeper-difference.html">规则区别</a>
+      <a href="sudoku-terms.html">术语中英对照</a>
+    </div>
+    <div>
+      <h3>站</h3>
+      <a href="all.html">全部作品</a>
+      <a href="blog.html">博客</a>
+      <a href="about.html">关于本站</a>
+      <a href="privacy.html">隐私政策</a>
+      <a href="terms.html">使用条款</a>
+      <a href="feedback.html">反馈与建议</a>
+    </div>
+    <div>
+      <h3>支持</h3>
+      <p>把本站分享给一个喜欢数独的朋友，就是最大的支持。</p>
+    </div>
+  </div>
+  <div class="site-footer__bottom">© 2026 数独扫雷 · 非官方站点，与任何游戏厂商无关 · 本站不使用账号系统，游戏数据只留在你的浏览器里。</div>
+</footer>
+<a class="feedback-fab" href="feedback.html" aria-label="反馈与建议">💬 反馈</a>
+<script>
+document.querySelectorAll('.copy-link').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var url = btn.getAttribute('data-url');
+    function done() {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制链接'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else fallback();
+  });
+});
+</script>
+</body>
+</html>

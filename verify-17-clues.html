@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>17 数数独的唯一解，怎么验证？| 数独扫雷</title>
+<meta name="description" content="唯一解怎么定义、17 数定理说了什么、本站 17 数模式的题是不是严格 17 数？用站内求解器 solveSudokuCount 复跑 20 局，给出提示数、解的个数与耗时实测数据。">
+<meta name="robots" content="index,follow">
+<meta name="google-site-verification" content="fCkfI7h9OU4tstCwhGj9X18s-qxIKQ5c6J4GNo-vES8">
+<meta name="msvalidate.01" content="6A747E1B3899C3206CFA20ED4156CDBF">
+<link rel="canonical" href="https://vocabfan.online/verify-17-clues.html">
+<link rel="alternate" type="application/rss+xml" title="数独扫雷博客 RSS" href="https://vocabfan.online/feed.xml">
+<meta name="theme-color" content="#0f0c29">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<meta property="og:site_name" content="数独扫雷">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="17 数数独的唯一解，怎么验证？| 数独扫雷">
+<meta property="og:description" content="唯一解怎么定义、17 数定理说了什么、本站 17 数模式的题是不是严格 17 数？用站内求解器 solveSudokuCount 复跑 20 局，给出提示数、解的个数与耗时实测数据。">
+<meta property="og:url" content="https://vocabfan.online/verify-17-clues.html">
+<meta property="og:image" content="https://vocabfan.online/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="数独扫雷站点封面：深色背景上的金色 3D 数独网格">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="17 数数独的唯一解，怎么验证？| 数独扫雷">
+<meta name="twitter:description" content="唯一解怎么定义、17 数定理说了什么、本站 17 数模式的题是不是严格 17 数？用站内求解器 solveSudokuCount 复跑 20 局，给出提示数、解的个数与耗时实测数据。">
+<meta name="twitter:image" content="https://vocabfan.online/assets/og-cover.jpg">
+<link rel="stylesheet" href="style.css?v=4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"17 数数独的唯一解，怎么验证？","description":"用站内回溯求解器独立复验 20 局 17 数模式：提示数实测 22–26、全部唯一解、单次验证 0.2–151ms，并核对 17 数定理的学术出处。","inLanguage":"zh-CN","datePublished":"2026-12-03","dateModified":"2026-12-03","author":{"@type":"Person","name":"yangfanwudi"},"mainEntityOfPage":"https://vocabfan.online/verify-17-clues.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://vocabfan.online/"},{"@type":"ListItem","position":2,"name":"博客","item":"https://vocabfan.online/blog.html"},{"@type":"ListItem","position":3,"name":"17 数数独的唯一解，怎么验证"}]}</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="index.html"><span class="brand__mark">🧩</span><span>数独扫雷</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="index.html">游戏</a>
+      <a href="how-to-play.html">玩法</a>
+      <a href="strategies.html">技巧</a>
+      <a href="blog.html" class="active" aria-current="page">博客</a>
+      <a href="all.html">全部作品</a>
+      <a href="about.html">关于</a>
+      <a href="feedback.html">反馈</a>
+    </nav>
+    <a class="header-cta" href="index.html#game">开始玩</a>
+  </div>
+</header>
+<main class="page">
+  <p class="crumbs"><a href="index.html">首页</a> / <a href="blog.html">博客</a> / 17 数唯一解验证</p>
+  <h1>17 数数独的唯一解，怎么验证？</h1>
+  <p class="article-meta">2026-12-03 发布 · 2026-12-03 更新 · yangfanwudi · 约 5 分钟</p>
+  <p class="page-lead">“唯一解”是数独扫雷成立的前提——雷只有相对一个确定的答案才有意义。这篇讲清唯一解怎么定义、17 数定理到底说了什么、本站 17 数模式的题是不是严格 17 数，以及我们用什么求解器验证、验证一局要多久。</p>
+
+  <h2>一、“唯一解”是什么，为什么它重要</h2>
+  <p>一道数独题只允许存在一个完整填法。如果有两个解，麻烦立刻出现：某两个空格既可以是 3/7 也可以是 7/3，玩家按逻辑推出其中一种，代码却按另一种比对——玩家明明没错，却被判“填错”。红底数字、铲雷条件、放大镜检查、胜利判定全都会错乱。所以本站不是生成完再抽检，而是边生成边验证：每挖一格，<code>canRemove</code>（sudoku.js:97）都把试挖后的盘面交给回溯求解器 <code>solveSudokuCount</code>（sudoku.js:50）数解——解的个数超过 2 就提前停止搜索，等于 1 才允许这次挖空。</p>
+
+  <h2>二、17 数定理：学术结论，不是本站结论</h2>
+  <p>“唯一解的数独最少需要 17 个提示”来自学术研究：McGuire、Tugemann、Civario 的论文《There is no 16-Clue Sudoku: Solving the Sudoku Minimum Number of Clues Problem》（arXiv:1201.0749，2012 年提交、2013 年修订）用穷举计算证明不存在 16 提示的唯一解数独。本站 17-clues.html 介绍的正是这个结论；它不是本站发明的，本站也不为这个证明负责，引用时请以论文原文为准。</p>
+  <p>为什么挖空阶段必须逐格验证？因为唯一性非常脆。定理说的是下限：17 提示的题存在（但极难构造），16 提示的题一定多解或无解；随机继续挖空，很容易就越过唯一性边界——本站种子 101 的题挖掉 4 个提示就变成 3 个解，见第四节的实测。</p>
+
+  <h2>三、本站“17 数模式”的题，是严格 17 数题吗</h2>
+  <p>不是，这点别混为一谈。生成时目标挖掉 64 格（buildPuzzle 的 '17' 分支，sudoku.js:177），但每次挖空都必须保住唯一解，实际经常挖不满。2026-12-03 我在本机（Windows，Node）用固定种子复跑 sudoku.js 连开 20 局：提示数在 22–26 之间，没有一局恰好 17。模式名叫“17 数”，指的是它是最难档位（12 颗雷），不是宣称每局都满足学术意义上的 17 提示。</p>
+  <p>为什么挖不满？贪心挖空是随机顺序、逐格尝试、不回退（canRemove 不过就跳过该格）。17 提示题本身在组合学上就稀罕，随机贪心路径在 22–26 提示附近基本走不动，这是算法属性，不是实现失误。要真做出严格 17 数题，得换专门构造或从已知 17 数题库选题，那是另一个工程。</p>
+
+  <h2>四、验证一局要多久</h2>
+  <p>同一批 20 局，每局生成完成后，把题目重新交给 <code>solveSudokuCount</code>（limit=2）独立复验一遍：20 局全部返回“恰好 1 个解”，单次验证 0.2–151ms；整局生成（含生成过程中的反复验证）7–1439ms。前 5 局样例：</p>
+  <table>
+    <tr><th>种子</th><th>提示数</th><th>解的个数</th><th>复验耗时</th><th>生成耗时</th></tr>
+    <tr><td>101</td><td>24</td><td>1</td><td>1.6ms</td><td>36ms</td></tr>
+    <tr><td>102</td><td>25</td><td>1</td><td>7.2ms</td><td>1138ms</td></tr>
+    <tr><td>103</td><td>25</td><td>1</td><td>4.0ms</td><td>34ms</td></tr>
+    <tr><td>104</td><td>26</td><td>1</td><td>1.9ms</td><td>28ms</td></tr>
+    <tr><td>105</td><td>25</td><td>1</td><td>0.5ms</td><td>18ms</td></tr>
+  </table>
+  <p>种子 101 那一局的题目（0 为空格）：</p>
+  <div class="card"><code>000800000<br>020070006<br>197600000<br>000004007<br>800000001<br>951030080<br>000701500<br>000040208<br>000900000</code></div>
+  <p>求解器确实在数解，而不是只报“能解”：把上面这道 24 提示的题再挖掉 4 个提示（剩 20 个），同一个求解器数出 3 个解，用时 21.8ms。也就是说，挖空阶段“没挖成 17 数”不是缺陷，是唯一性约束在起作用。</p>
+  <p>生成一局要跑多少次这种验证？挖 45 格的困难/每日局，最多 45 次数解；17 数档目标是挖 64 格，加上无猜重试最多 6 轮，最坏要跑几百次。这也是 17 数档生成耗时波动最大（7–1439ms）的原因。</p>
+
+  <h2>五、边界说明</h2>
+  <ul>
+    <li>本站验证的是“这一局生成的题目唯一解”，不是学术 17 数枚举证明；论文结论与本站题库之间没有推导关系。</li>
+    <li><code>solveSudokuCount</code> 是精确回溯，limit=2 只用于判断“是否恰好 1 个解”，不做难度评估；无猜性由另一个函数 solveLogically 单独检查（只用裸单/隐单能否推完）。</li>
+    <li>这 20 局全部无猜可解。生成器在 6 次尝试内找不到无猜局时，会退回“唯一解但可能需要猜”的候选（sudoku.js:227 附近）；本次测试没有触发该降级。</li>
+    <li>以上是单机单次跑批结果，测于 Windows 本机 Node 环境；浏览器里跑同样代码会慢一些，但验证结果本身（唯一、可复验）是确定性计算，不受设备速度影响。生成耗时数字仅供参考。</li>
+    <li>本文只验证“数独题目唯一解”这一层；雷布局的唯一可推性（isUniqueMineLayout）和红底数字的触发（shouldShowHint）是另外两道独立的闸，见 design-rule-3.html 的生成端部分。</li>
+  </ul>
+
+  <div class="share">
+    <span>分享：</span>
+    <a href="https://twitter.com/intent/tweet?text=17%20%E6%95%B0%E6%95%B0%E7%8B%AC%E7%9A%84%E5%94%AF%E4%B8%80%E8%A7%A3%EF%BC%8C%E6%80%8E%E4%B9%88%E9%AA%8C%E8%AF%81%EF%BC%9F&amp;url=https%3A%2F%2Fvocabfan.online%2Fverify-17-clues.html" target="_blank" rel="noopener">X / Twitter</a>
+    <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fvocabfan.online%2Fverify-17-clues.html" target="_blank" rel="noopener">Reddit</a>
+    <a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fvocabfan.online%2Fverify-17-clues.html" target="_blank" rel="noopener">微博</a>
+    <button type="button" class="copy-link" data-url="https://vocabfan.online/verify-17-clues.html">复制链接</button>
+  </div>
+
+  <h2>相关阅读</h2>
+  <ul class="related">
+    <li><a href="17-clues.html">17 数数独：为什么 17 个提示是极限？</a></li>
+    <li><a href="strategies.html">数独技巧：唯一候选、隐性唯一与区块摒除</a></li>
+    <li><a href="daily-challenge-generator.html">每日挑战是怎么生成的？</a></li>
+  </ul>
+
+  <div class="cta">
+    <a class="btn btn--primary" href="index.html#game">去挑战 17 数模式</a>
+    <a class="btn btn--ghost" href="common-mistakes.html">先避开新手错误</a>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div>
+      <h3>数独扫雷</h3>
+      <p>填数独 · 躲地雷。纯前端运行的免费在线小游戏，无需登录，题目每局现场生成。</p>
+    </div>
+    <div>
+      <h3>玩</h3>
+      <a href="index.html#game">在线游戏</a>
+      <a href="how-to-play.html">玩法规则</a>
+      <a href="strategies.html">数独技巧</a>
+      <a href="17-clues.html">17 数数独</a>
+      <a href="daily-sudoku.html">每日挑战</a>
+      <a href="sudoku-minesweeper-difference.html">规则区别</a>
+      <a href="sudoku-terms.html">术语中英对照</a>
+    </div>
+    <div>
+      <h3>站</h3>
+      <a href="all.html">全部作品</a>
+      <a href="blog.html">博客</a>
+      <a href="about.html">关于本站</a>
+      <a href="privacy.html">隐私政策</a>
+      <a href="terms.html">使用条款</a>
+      <a href="feedback.html">反馈与建议</a>
+    </div>
+    <div>
+      <h3>支持</h3>
+      <p>把本站分享给一个喜欢数独的朋友，就是最大的支持。</p>
+    </div>
+  </div>
+  <div class="site-footer__bottom">© 2026 数独扫雷 · 非官方站点，与任何游戏厂商无关 · 本站不使用账号系统，游戏数据只留在你的浏览器里。</div>
+</footer>
+<a class="feedback-fab" href="feedback.html" aria-label="反馈与建议">💬 反馈</a>
+<script>
+document.querySelectorAll('.copy-link').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var url = btn.getAttribute('data-url');
+    function done() {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制链接'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else fallback();
+  });
+});
+</script>
+</body>
+</html>

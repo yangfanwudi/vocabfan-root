@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一个无账号、无后端的数独游戏，怎么保存进度？| 数独扫雷</title>
+<meta name="description" content="这个数独扫雷没有任何后端：游戏进度不保存，只有最佳成绩和语言偏好写进 localStorage。读全部 4 个读写点，附刷新/清除实测，讲清纯静态站的边界。">
+<meta name="robots" content="index,follow">
+<meta name="google-site-verification" content="fCkfI7h9OU4tstCwhGj9X18s-qxIKQ5c6J4GNo-vES8">
+<meta name="msvalidate.01" content="6A747E1B3899C3206CFA20ED4156CDBF">
+<link rel="canonical" href="https://vocabfan.online/no-backend-architecture.html">
+<link rel="alternate" type="application/rss+xml" title="数独扫雷博客 RSS" href="https://vocabfan.online/feed.xml">
+<meta name="theme-color" content="#0f0c29">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<meta property="og:site_name" content="数独扫雷">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="一个无账号、无后端的数独游戏，怎么保存进度？| 数独扫雷">
+<meta property="og:description" content="这个数独扫雷没有任何后端：游戏进度不保存，只有最佳成绩和语言偏好写进 localStorage。读全部 4 个读写点，附刷新/清除实测，讲清纯静态站的边界。">
+<meta property="og:url" content="https://vocabfan.online/no-backend-architecture.html">
+<meta property="og:image" content="https://vocabfan.online/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="数独扫雷站点封面：深色背景上的金色 3D 数独网格">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="一个无账号、无后端的数独游戏，怎么保存进度？| 数独扫雷">
+<meta name="twitter:description" content="这个数独扫雷没有任何后端：游戏进度不保存，只有最佳成绩和语言偏好写进 localStorage。读全部 4 个读写点，附刷新/清除实测，讲清纯静态站的边界。">
+<meta name="twitter:image" content="https://vocabfan.online/assets/og-cover.jpg">
+<link rel="stylesheet" href="style.css?v=4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"一个无账号、无后端的数独游戏，怎么保存进度？","description":"游戏进度只存在页面内存、刷新即丢；最佳成绩与语言偏好写进 localStorage。列出全部 4 个读写点、key 命名规则、刷新与清除实测，以及纯静态站做不了的事。","inLanguage":"zh-CN","datePublished":"2026-12-03","dateModified":"2026-12-03","author":{"@type":"Person","name":"yangfanwudi"},"mainEntityOfPage":"https://vocabfan.online/no-backend-architecture.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://vocabfan.online/"},{"@type":"ListItem","position":2,"name":"博客","item":"https://vocabfan.online/blog.html"},{"@type":"ListItem","position":3,"name":"无后端怎么保存进度"}]}</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="index.html"><span class="brand__mark">🧩</span><span>数独扫雷</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="index.html">游戏</a>
+      <a href="how-to-play.html">玩法</a>
+      <a href="strategies.html">技巧</a>
+      <a href="blog.html" class="active" aria-current="page">博客</a>
+      <a href="all.html">全部作品</a>
+      <a href="about.html">关于</a>
+      <a href="feedback.html">反馈</a>
+    </nav>
+    <a class="header-cta" href="index.html#game">开始玩</a>
+  </div>
+</header>
+<main class="page">
+  <p class="crumbs"><a href="index.html">首页</a> / <a href="blog.html">博客</a> / 无后端架构</p>
+  <h1>一个无账号、无后端的数独游戏，怎么保存进度？</h1>
+  <p class="article-meta">2026-12-03 发布 · 2026-12-03 更新 · yangfanwudi · 约 5 分钟</p>
+  <p class="page-lead">先说结论，免得你抱错期望：这个游戏<b>不保存进度</b>。刷新、关标签页、换设备，正在玩的这一局就没了；真正写进浏览器的只有两样——每局的最佳成绩和反馈页的语言偏好。这篇把“存在哪、什么会丢、什么会留”一次讲清，全部依据是代码和实测，不是口号。</p>
+
+  <h2>一、为什么不做账号和后端</h2>
+  <p>三个理由，按权重排：成本（静态托管 + 无服务器，月开销约等于零）；隐私（没有账号就没有用户资料可泄露，privacy.html 里关于数据的承诺容易兑现）；可用性（打开就能玩，没有注册、验证码和忘记密码）。代价是下面会讲的功能边界——云同步、跨设备、找回，全都做不了。页脚那句“本站不使用账号系统，游戏数据只留在你的浏览器里”就是这个取舍的公开承诺。</p>
+
+  <h2>二、进度到底存在哪里：不在任何地方</h2>
+  <p>整局游戏的状态——题目、你填的数字、雷的位置、标记、计时——全部活在一个页面内存变量 <code>state</code> 里（index.html:291-312）。没有任何一处代码把它写进 localStorage 或发往服务器。刷新即重新生成一局新题，这正是实测结果：</p>
+  <table>
+    <tr><th>操作</th><th>实测结果（2026-12-03，Chromium）</th></tr>
+    <tr><td>填入 5 格后刷新页面</td><td>回到 0 填格；<code>playerGrid</code> 与题目逐格一致，已填计数归零</td></tr>
+    <tr><td>通关后查看 localStorage</td><td>只多了一个 key：<code>sudoku-best-hard</code>（最佳成绩，秒数）</td></tr>
+    <tr><td>手动写入两个成绩 key 后刷新</td><td>两个 key 原样保留（185、240）</td></tr>
+    <tr><td>调用清除浏览数据（<code>localStorage.clear()</code>）</td><td>key 全部消失</td></tr>
+  </table>
+  <p>为什么连“续玩”都不做？因为续玩必须序列化整局状态——包括雷图。雷图一旦落盘，一个能读 localStorage 的人（或浏览器扩展）就能直接看到雷在哪，扫雷玩法等于失效。不落盘，这个漏洞就不存在。所以实际玩的时候记住一条：一局通常十几分钟，通关之前别刷新、别关标签页，否则计时从零开始、雷图重新生成。</p>
+
+  <h2>三、真正写进浏览器的：全部 4 个读写点</h2>
+  <p>我把全站 15 个 HTML 和 sudoku.js 翻了一遍，localStorage 的读写只有 4 处，全部包在 <code>try/catch</code> 里（隐私模式等写入失败时静默降级，不会崩）：</p>
+  <ul>
+    <li><code>sudoku-best-&lt;难度&gt;</code>：非每日模式的最佳用时。读取在 index.html:1226，写入在 index.html:1228，都发生在胜利弹窗 <code>showVictory</code> 里；key 在 index.html:1225 拼出。</li>
+    <li><code>sudoku-best-daily-&lt;种子&gt;</code>：每日挑战按日期种子分 key（种子是 UTC+8 日期整数），昨天的成绩不会混进今天。</li>
+    <li><code>sudoku-lang</code>：反馈页语言偏好，feedback.html:175 写入、feedback.html:212 读取。</li>
+  </ul>
+  <p>key 的值全部是普通字符串数字或语言代码，没有用户标识、没有时间戳、没有指纹。换句话说，删掉这几个 key，本站对你的全部“记忆”就清零了。另外两个细节：最佳成绩只在<b>通关那一刻</b>更新（中途退出什么都不写）；同一个难度反复刷新纪录会覆盖旧值，本站只保留最快的那一次。</p>
+
+  <h2>四、和隐私政策的逐条对照</h2>
+  <p>privacy.html:65 写的是：“本站自身使用浏览器 localStorage 记住反馈页的语言偏好和本地最佳成绩。这些数据只存在你的设备上，不会发送给本站；清除浏览器数据即可删除。”逐条核对：最佳成绩 ✓（4 处读写点里 2 处是它）；语言偏好 ✓；只存本机 ✓（值只进 localStorage，无任何上传通道）；清除即删 ✓（实测 clear 后为空）。我没有找到与该表述不一致的数据流。</p>
+  <p>需要如实区分的一点：页面加载了 Google AdSense 的脚本（用于展示广告），那是页面级的外部请求，与游戏数据无关；游戏本身的代码没有任何网络调用——全站 grep 不到 <code>fetch</code>、<code>XMLHttpRequest</code>、WebSocket 或 <code>sendBeacon</code>，唯一的外部脚本就是广告加载器。</p>
+
+  <h2>五、纯静态站做不了的事</h2>
+  <ul>
+    <li><b>跨设备同步</b>：电脑上玩一半，手机上接不下去——状态根本没离开过那台设备的内存。</li>
+    <li><b>找回</b>：误关标签页，这局就没了，没有“恢复上一局”。</li>
+    <li><b>排行榜</b>：没有服务器就没有“全网最快”，只有你自己的纪录。</li>
+    <li><b>隐私模式的代价</b>：无痕窗口关闭即清空，成绩也留不住（写入本身有 try/catch 兜底，不会报错）。</li>
+  </ul>
+  <p>这些是设计取舍的边界，不是缺陷；但你需要知道它们存在。如果哪天加“本机续玩”，也只会用 localStorage 存局并明确告知雷图可读的风险——不会悄悄加回服务器。</p>
+
+  <h2>相关阅读</h2>
+  <ul class="related">
+    <li><a href="about.html">关于本站：它是怎么来的</a></li>
+    <li><a href="privacy.html">隐私政策：数据到底怎么处理</a></li>
+    <li><a href="feedback.html">反馈与建议：语言偏好存在哪</a></li>
+  </ul>
+
+  <div class="share">
+    <span>分享：</span>
+    <a href="https://twitter.com/intent/tweet?text=%E4%B8%80%E4%B8%AA%E6%97%A0%E8%B4%A6%E5%8F%B7%E3%80%81%E6%97%A0%E5%90%8E%E7%AB%AF%E7%9A%84%E6%95%B0%E7%8B%AC%E6%B8%B8%E6%88%8F%EF%BC%8C%E6%80%8E%E4%B9%88%E4%BF%9D%E5%AD%98%E8%BF%9B%E5%BA%A6%EF%BC%9F&amp;url=https%3A%2F%2Fvocabfan.online%2Fno-backend-architecture.html" target="_blank" rel="noopener">X / Twitter</a>
+    <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fvocabfan.online%2Fno-backend-architecture.html" target="_blank" rel="noopener">Reddit</a>
+    <a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fvocabfan.online%2Fno-backend-architecture.html" target="_blank" rel="noopener">微博</a>
+    <button type="button" class="copy-link" data-url="https://vocabfan.online/no-backend-architecture.html">复制链接</button>
+  </div>
+
+  <div class="cta">
+    <a class="btn btn--primary" href="index.html#game">开一局（记得别刷新）</a>
+    <a class="btn btn--ghost" href="how-to-play.html">先看规则</a>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div>
+      <h3>数独扫雷</h3>
+      <p>填数独 · 躲地雷。纯前端运行的免费在线小游戏，无需登录，题目每局现场生成。</p>
+    </div>
+    <div>
+      <h3>玩</h3>
+      <a href="index.html#game">在线游戏</a>
+      <a href="how-to-play.html">玩法规则</a>
+      <a href="strategies.html">数独技巧</a>
+      <a href="17-clues.html">17 数数独</a>
+      <a href="daily-sudoku.html">每日挑战</a>
+      <a href="sudoku-minesweeper-difference.html">规则区别</a>
+      <a href="sudoku-terms.html">术语中英对照</a>
+    </div>
+    <div>
+      <h3>站</h3>
+      <a href="all.html">全部作品</a>
+      <a href="blog.html">博客</a>
+      <a href="about.html">关于本站</a>
+      <a href="privacy.html">隐私政策</a>
+      <a href="terms.html">使用条款</a>
+      <a href="feedback.html">反馈与建议</a>
+    </div>
+    <div>
+      <h3>支持</h3>
+      <p>把本站分享给一个喜欢数独的朋友，就是最大的支持。</p>
+    </div>
+  </div>
+  <div class="site-footer__bottom">© 2026 数独扫雷 · 非官方站点，与任何游戏厂商无关 · 本站不使用账号系统，游戏数据只留在你的浏览器里。</div>
+</footer>
+<a class="feedback-fab" href="feedback.html" aria-label="反馈与建议">💬 反馈</a>
+<script>
+document.querySelectorAll('.copy-link').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var url = btn.getAttribute('data-url');
+    function done() {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制链接'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else fallback();
+  });
+});
+</script>
+</body>
+</html>

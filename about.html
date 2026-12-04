@@ -23,11 +23,13 @@
 <meta property="og:image" content="https://vocabfan.online/assets/og-cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="数独扫雷封面：深色金色数独盘面裂开地雷缺口，标题「数独扫雷 · 填数独·躲地雷」">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="关于数独扫雷：一个数独+扫雷的免费小实验">
 <meta name="twitter:description" content="数独扫雷是什么、为什么做、怎么实现，以及数据隐私和后续计划。纯前端、免费、无需登录。">
 <meta name="twitter:image" content="https://vocabfan.online/assets/og-cover.jpg">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 
 
 </head>
@@ -56,10 +58,10 @@
   <p>普通数独玩久了，会进入一种“机械填数”的状态：推理还在，但心跳没了。扫雷恰好相反，每一步都在赌。把地雷藏进数独盘面，两个机制会互相拉扯——你既想快点填完，又不敢在雷区附近乱动。这个紧张感，就是这个站存在的理由。</p>
 
   <h2>怎么做的？</h2>
-  <p>整站是纯 HTML/CSS/JavaScript，没有后端、没有账号系统。每一局数独都在你的浏览器里现场生成：先回溯生成完整解，再随机挖空，并用求解器校验唯一解；地雷只放在空格里，铲雷条件由周围已填对的数字决定。</p>
+  <p>整站是纯 HTML/CSS/JavaScript，没有后端、没有账号系统。每一局数独都在你的浏览器里现场生成：先回溯生成完整解，再随机挖空，并用求解器校验唯一解；地雷只放在空格里，铲雷条件由周围已填对的数字决定。这套无后端架构能做什么、做不了什么，实测记录写在 <a href="no-backend-architecture.html">这篇实现笔记</a> 里。</p>
 
   <h2>数据与隐私</h2>
-  <p>游戏进度只存在当前页面内，刷新即重置；最佳成绩只存在你的浏览器本地，不会上传。反馈只有你主动点击邮件按钮时才会发出。本站使用 Google AdSense 展示广告，相关 Cookie、个性化广告和 EEA/英国同意管理说明写在 <a href="privacy.html">隐私政策</a> 里。</p>
+  <p>游戏进度只存在当前页面内，刷新即重置；最佳成绩只存在你的浏览器本地，不会上传。反馈只有你主动点击邮件按钮时才会发出。本站使用 Google AdSense 展示广告，相关 Cookie、个性化广告与广告同意说明写在 <a href="privacy.html">隐私政策</a> 里。</p>
 
   <h2>接下来想做的</h2>
   <ul>
@@ -79,11 +81,11 @@
 <footer class="site-footer">
   <div class="site-footer__inner">
     <div>
-      <h4>数独扫雷</h4>
+      <h3>数独扫雷</h3>
       <p>填数独 · 躲地雷。纯前端运行的免费在线小游戏，无需登录，题目每局现场生成。</p>
     </div>
     <div>
-      <h4>玩</h4>
+      <h3>玩</h3>
       <a href="index.html#game">在线游戏</a>
       <a href="how-to-play.html">玩法规则</a>
       <a href="strategies.html">数独技巧</a>
@@ -93,15 +95,16 @@
       <a href="sudoku-terms.html">术语中英对照</a>
     </div>
     <div>
-      <h4>站</h4>
+      <h3>站</h3>
       <a href="all.html">全部作品</a>
       <a href="blog.html">博客</a>
       <a href="about.html">关于本站</a>
       <a href="privacy.html">隐私政策</a>
+      <a href="terms.html">使用条款</a>
       <a href="feedback.html">反馈与建议</a>
     </div>
     <div>
-      <h4>支持</h4>
+      <h3>支持</h3>
       <p>把本站分享给一个喜欢数独的朋友，就是最大的支持。</p>
     </div>
   </div>

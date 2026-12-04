@@ -5,7 +5,49 @@
   <link>https://vocabfan.online/blog.html</link>
   <description>数独规则、技巧、17 数、每日挑战、难度与术语。</description>
   <language>zh-CN</language>
-  <lastBuildDate>Thu, 29 Oct 2026 00:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 03 Dec 2026 00:00:00 GMT</lastBuildDate>
+  <item>
+    <title>一局数独扫雷的死局拆解</title>
+    <link>https://vocabfan.online/deadlock-walkthrough.html</link>
+    <guid isPermaLink="true">https://vocabfan.online/deadlock-walkthrough.html</guid>
+    <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+    <description>用一局真实生成的困难局拆解两种失败：把 9 填进雷格、条件不足硬铲。每一步都有坐标和实测输出，并讲清“游戏结束”与“真死局”的区别。</description>
+  </item>
+  <item>
+    <title>一个无账号、无后端的数独游戏，怎么保存进度？</title>
+    <link>https://vocabfan.online/no-backend-architecture.html</link>
+    <guid isPermaLink="true">https://vocabfan.online/no-backend-architecture.html</guid>
+    <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+    <description>这个数独扫雷没有任何后端：游戏进度不保存，只有最佳成绩和语言偏好写进 localStorage。读全部 4 个读写点，附刷新/清除实测，讲清纯静态站的边界。</description>
+  </item>
+  <item>
+    <title>为什么铲雷是长按，而不是点击？</title>
+    <link>https://vocabfan.online/long-press-interaction.html</link>
+    <guid isPermaLink="true">https://vocabfan.online/long-press-interaction.html</guid>
+    <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+    <description>铲雷为什么设计成长按：读 600ms 计时器、10px 移动容差和 pointer 事件代码，附 6 项浏览器实测记录，以及键盘铲雷缺失等两个待修问题。</description>
+  </item>
+  <item>
+    <title>每日挑战是怎么生成的？</title>
+    <link>https://vocabfan.online/daily-challenge-generator.html</link>
+    <guid isPermaLink="true">https://vocabfan.online/daily-challenge-generator.html</guid>
+    <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+    <description>日期怎么变成种子、换日边界在哪、难度怎么控制、同一日期能否复现？读 dailySeed 与 mulberry32 的实现，并给出连续 30 天的生成实测记录。</description>
+  </item>
+  <item>
+    <title>17 数数独的唯一解，怎么验证？</title>
+    <link>https://vocabfan.online/verify-17-clues.html</link>
+    <guid isPermaLink="true">https://vocabfan.online/verify-17-clues.html</guid>
+    <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+    <description>唯一解怎么定义、17 数定理说了什么、本站 17 数模式的题是不是严格 17 数？用站内求解器 solveSudokuCount 复跑 20 局，给出提示数、解的个数与耗时实测数据。</description>
+  </item>
+  <item>
+    <title>为什么铲雷要求同宫至少 3 个正确数字？</title>
+    <link>https://vocabfan.online/design-rule-3.html</link>
+    <guid isPermaLink="true">https://vocabfan.online/design-rule-3.html</guid>
+    <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+    <description>铲雷条件为什么是 3 个正确数字？读 canShovelMine 的实现，用 10 局实测数据对比阈值 1/2/3/4 的行为差异，并讲清“相邻且同宫”的判定边界。</description>
+  </item>
   <item>
     <title>每日数独挑战：每天 0 点换题，怎么玩？</title>
     <link>https://vocabfan.online/daily-sudoku.html</link>
@@ -18,7 +60,7 @@
     <link>https://vocabfan.online/common-mistakes.html</link>
     <guid isPermaLink="true">https://vocabfan.online/common-mistakes.html</guid>
     <pubDate>Thu, 29 Oct 2026 00:00:00 GMT</pubDate>
-    <description>红底当答案、没填够 3 个就铲雷、不写候选、17 数硬猜；6 个错误和修正方法。</description>
+    <description>红底数字当答案、没填够 3 个就铲雷、不写候选、17 数硬猜……6 个数独扫雷新手常见错误，每个都给修正方法。</description>
   </item>
   <item>
     <title>数独扫雷四种难度怎么选？经典、简单、困难、17 数对比</title>
@@ -32,7 +74,7 @@
     <link>https://vocabfan.online/17-clues.html</link>
     <guid isPermaLink="true">https://vocabfan.online/17-clues.html</guid>
     <pubDate>Thu, 29 Oct 2026 00:00:00 GMT</pubDate>
-    <description>16 个提示为什么不可能有唯一解？17 数题的难点与本站 17 数模式玩法。</description>
+    <description>17 数数独为什么特殊？16 个提示为什么不可能有唯一解？这篇讲清 17 数下限、难度来源和本站 17 数模式的玩法。</description>
   </item>
   <item>
     <title>数独扫雷和普通数独有什么区别？</title>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日挑战是怎么生成的？| 数独扫雷</title>
+<meta name="description" content="日期怎么变成种子、换日边界在哪、难度怎么控制、同一日期能否复现？读 dailySeed 与 mulberry32 的实现，并给出连续 30 天的生成实测记录。">
+<meta name="robots" content="index,follow">
+<meta name="google-site-verification" content="fCkfI7h9OU4tstCwhGj9X18s-qxIKQ5c6J4GNo-vES8">
+<meta name="msvalidate.01" content="6A747E1B3899C3206CFA20ED4156CDBF">
+<link rel="canonical" href="https://vocabfan.online/daily-challenge-generator.html">
+<link rel="alternate" type="application/rss+xml" title="数独扫雷博客 RSS" href="https://vocabfan.online/feed.xml">
+<meta name="theme-color" content="#0f0c29">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<meta property="og:site_name" content="数独扫雷">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="每日挑战是怎么生成的？| 数独扫雷">
+<meta property="og:description" content="日期怎么变成种子、换日边界在哪、难度怎么控制、同一日期能否复现？读 dailySeed 与 mulberry32 的实现，并给出连续 30 天的生成实测记录。">
+<meta property="og:url" content="https://vocabfan.online/daily-challenge-generator.html">
+<meta property="og:image" content="https://vocabfan.online/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="数独扫雷站点封面：深色背景上的金色 3D 数独网格">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="每日挑战是怎么生成的？| 数独扫雷">
+<meta name="twitter:description" content="日期怎么变成种子、换日边界在哪、难度怎么控制、同一日期能否复现？读 dailySeed 与 mulberry32 的实现，并给出连续 30 天的生成实测记录。">
+<meta name="twitter:image" content="https://vocabfan.online/assets/og-cover.jpg">
+<link rel="stylesheet" href="style.css?v=4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"每日挑战是怎么生成的？","description":"每日挑战的生成机制：日期种子 dailySeed、mulberry32 确定性序列、UTC+8 换日边界实测、30 天连续生成记录与复现性验证。","inLanguage":"zh-CN","datePublished":"2026-12-03","dateModified":"2026-12-03","author":{"@type":"Person","name":"yangfanwudi"},"mainEntityOfPage":"https://vocabfan.online/daily-challenge-generator.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://vocabfan.online/"},{"@type":"ListItem","position":2,"name":"博客","item":"https://vocabfan.online/blog.html"},{"@type":"ListItem","position":3,"name":"每日挑战是怎么生成的"}]}</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="index.html"><span class="brand__mark">🧩</span><span>数独扫雷</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="index.html">游戏</a>
+      <a href="how-to-play.html">玩法</a>
+      <a href="strategies.html">技巧</a>
+      <a href="blog.html" class="active" aria-current="page">博客</a>
+      <a href="all.html">全部作品</a>
+      <a href="about.html">关于</a>
+      <a href="feedback.html">反馈</a>
+    </nav>
+    <a class="header-cta" href="index.html#game">开始玩</a>
+  </div>
+</header>
+<main class="page">
+  <p class="crumbs"><a href="index.html">首页</a> / <a href="blog.html">博客</a> / 每日挑战生成机制</p>
+  <h1>每日挑战是怎么生成的？</h1>
+  <p class="article-meta">2026-12-03 发布 · 2026-12-03 更新 · yangfanwudi · 约 5 分钟</p>
+  <p class="page-lead">每日挑战的核心承诺是“全站同题”：同一天所有人拿到同一道题，成绩才能比较。这篇讲清日期怎么变成种子、换日边界在哪、难度怎么控制，以及我实际连跑 30 天得到的验证记录。</p>
+
+  <h2>一、为什么全站同题，怎么做到</h2>
+  <p>同题才有讨论和比较的空间。做法是把“日期”压成一个整数种子：sudoku.js 的 <code>dailySeed</code>（sudoku.js:17）把当前时间加 8 小时后取 UTC 年月日，拼成 YYYYMMDD，例如 2026-12-03 → 20261203。进入每日模式时，initGame（index.html:490）把这个种子喂给 <code>mulberry32</code> 伪随机数生成器，之后所有“随机”——完整答案的生成、挖空顺序、雷的摆放——都由这串确定序列驱动。种子相同，盘面就相同。</p>
+  <p>为什么不用每个玩家各随机一盘？没有共同盘面，成绩比较、讨论、错题复盘都无从谈起，“今天”也就失去了意义；这也解释了为什么每日挑战不需要登录——识别“你是谁”不重要，识别“今天是哪天”就够了。固定种子还有个隐性好处：盘面可以离线复现，任何人按公式都能重放某天的题——这也是本文能做 30 天验证的原因。</p>
+
+  <h2>二、换日边界在哪里</h2>
+  <p>时区处理就藏在“加 8 小时”里：所有用户的“今天”都按北京时间（UTC+8）算。我把 dailySeed 的运算式在两个时间点上重放实测：</p>
+  <table>
+    <tr><th>UTC 时间</th><th>得到的种子</th></tr>
+    <tr><td>2026-12-03 15:59</td><td>20261203</td></tr>
+    <tr><td>2026-12-03 16:00</td><td>20261204</td></tr>
+  </table>
+  <p>换日发生在 UTC 16:00，即北京时间午夜 0 点：前一分钟还在玩“昨天”，一分钟后就是新题。换日后，最佳成绩的 localStorage key 也换成带当天种子的 <code>sudoku-best-daily-&lt;种子&gt;</code>（index.html:1224），昨天的成绩不会混进今天的排行榜。另外种子只有日期粒度、不含时分，同一天内刷新、重开、换设备（时钟相同）都拿到同一种子。</p>
+
+  <h2>三、难度怎么控制</h2>
+  <p>每日档的参数和“困难”档一致：挖 45 格、放 10 颗雷（buildPuzzle 与 getMineCount 的对应分支，sudoku.js:184）。挖空后还要过两道质量闸：题目只用裸单/隐单就能推完（solveLogically，即“无猜”）；雷布局要同时满足“每颗雷同宫 8 格至少 3 格非雷”（allMinesShovelable）和“雷布局唯一可推”（isUniqueMineLayout）。任一道过不了就重试，重试用完才降级。</p>
+  <p>一个容易忽略的细节：36 个提示不是巧合。81 − 45 = 36，30 天里每天都是 36，说明“挖 45 格”的目标每天都能全部达成；这也解释了为什么每日档玩起来的强度和困难档一致——两者参数本来就相同，只是种子固定。</p>
+
+  <h2>四、实测：连续 30 天的生成记录</h2>
+  <p>2026-12-03 我在本机（Windows，Node）复跑 sudoku.js，按上面的公式重放 2026-11-04 至 2026-12-03 共 30 天的种子。30 天全部生成成功：每局恰好 36 个提示、10 颗雷，题目与雷布局都无猜，30 个盘面哈希互不相同（确保不是同一天重复），单局生成 0–5ms——生成发生在点开按钮那一刻，30 天样本里最慢的一天也只有 5ms，换日后第一局不会让人等。近 7 天样例（哈希为盘面 81 位字符串的 SHA-256 前 10 位，仅用于比对）：</p>
+  <table>
+    <tr><th>日期</th><th>种子</th><th>提示/雷</th><th>题目哈希</th><th>无猜</th></tr>
+    <tr><td>2026-11-27</td><td>20261127</td><td>36 / 10</td><td>19705549cd</td><td>是</td></tr>
+    <tr><td>2026-11-28</td><td>20261128</td><td>36 / 10</td><td>373abc5cf4</td><td>是</td></tr>
+    <tr><td>2026-11-29</td><td>20261129</td><td>36 / 10</td><td>ea5267b148</td><td>是</td></tr>
+    <tr><td>2026-11-30</td><td>20261130</td><td>36 / 10</td><td>f9b72546e3</td><td>是</td></tr>
+    <tr><td>2026-12-01</td><td>20261201</td><td>36 / 10</td><td>d34f37cc38</td><td>是</td></tr>
+    <tr><td>2026-12-02</td><td>20261202</td><td>36 / 10</td><td>117b92d31a</td><td>是</td></tr>
+    <tr><td>2026-12-03</td><td>20261203</td><td>36 / 10</td><td>079a0c649a</td><td>是</td></tr>
+  </table>
+  <p>复现性：对 2026-12-01、12-02、12-03 三天各重跑 5 次，题目与雷布局的哈希每组完全一致——同一日期、同一台机器，无论重开多少次都是同一道题。这 30 天也没有一天触发“无猜降级”，说明 16 次重试的上限在每日档足够宽裕。</p>
+
+  <h2>五、失败了怎么办，边界在哪</h2>
+  <ul>
+    <li><b>生成失败的降级路径</b>：题目生成最多试 16 次，找不到“无猜”题就退回“唯一解但可能需要猜”的候选（sudoku.js:227）；雷布局最多试 30 次、总预算 1.6 秒，找不到理想摆法就退回随机摆放（sudoku.js:399）。这次 30 天测试，两条降级路径都没有触发。</li>
+    <li><b>跨设备不保证一致</b>：雷布局搜索带 450ms / 1.6s 的机器速度截断，极慢的设备可能更早走降级。数独题目部分不受影响（它不依赖时间），所以跨设备“同一道数独题”成立，雷布局只在同机可复现。</li>
+    <li><b>依赖客户端时钟</b>：把系统日期改到别的一天，就会拿到那一天的题。纯前端设计没有服务端校准，这是取舍而非疏漏。</li>
+    <li><b>测试口径</b>：30 天记录是把公式在固定日期上重放跑出来的，不是连续 30 个自然日挂机截图；公式与线上 initGame 调用的相同（见第一节），在这套代码下两者等价。</li>
+  </ul>
+
+  <div class="share">
+    <span>分享：</span>
+    <a href="https://twitter.com/intent/tweet?text=%E6%AF%8F%E6%97%A5%E6%8C%91%E6%88%98%E6%98%AF%E6%80%8E%E4%B9%88%E7%94%9F%E6%88%90%E7%9A%84%EF%BC%9F&amp;url=https%3A%2F%2Fvocabfan.online%2Fdaily-challenge-generator.html" target="_blank" rel="noopener">X / Twitter</a>
+    <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fvocabfan.online%2Fdaily-challenge-generator.html" target="_blank" rel="noopener">Reddit</a>
+    <a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fvocabfan.online%2Fdaily-challenge-generator.html" target="_blank" rel="noopener">微博</a>
+    <button type="button" class="copy-link" data-url="https://vocabfan.online/daily-challenge-generator.html">复制链接</button>
+  </div>
+
+  <h2>相关阅读</h2>
+  <ul class="related">
+    <li><a href="daily-sudoku.html">每日数独挑战：每天 0 点换题，怎么玩？</a></li>
+    <li><a href="how-to-play.html">数独扫雷怎么玩？完整规则与铲雷条件</a></li>
+    <li><a href="strategies.html">数独技巧：唯一候选、隐性唯一与区块摒除</a></li>
+  </ul>
+
+  <div class="cta">
+    <a class="btn btn--primary" href="index.html#game">去玩今日挑战</a>
+    <a class="btn btn--ghost" href="difficulty-guide.html">四种难度怎么选</a>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div>
+      <h3>数独扫雷</h3>
+      <p>填数独 · 躲地雷。纯前端运行的免费在线小游戏，无需登录，题目每局现场生成。</p>
+    </div>
+    <div>
+      <h3>玩</h3>
+      <a href="index.html#game">在线游戏</a>
+      <a href="how-to-play.html">玩法规则</a>
+      <a href="strategies.html">数独技巧</a>
+      <a href="17-clues.html">17 数数独</a>
+      <a href="daily-sudoku.html">每日挑战</a>
+      <a href="sudoku-minesweeper-difference.html">规则区别</a>
+      <a href="sudoku-terms.html">术语中英对照</a>
+    </div>
+    <div>
+      <h3>站</h3>
+      <a href="all.html">全部作品</a>
+      <a href="blog.html">博客</a>
+      <a href="about.html">关于本站</a>
+      <a href="privacy.html">隐私政策</a>
+      <a href="terms.html">使用条款</a>
+      <a href="feedback.html">反馈与建议</a>
+    </div>
+    <div>
+      <h3>支持</h3>
+      <p>把本站分享给一个喜欢数独的朋友，就是最大的支持。</p>
+    </div>
+  </div>
+  <div class="site-footer__bottom">© 2026 数独扫雷 · 非官方站点，与任何游戏厂商无关 · 本站不使用账号系统，游戏数据只留在你的浏览器里。</div>
+</footer>
+<a class="feedback-fab" href="feedback.html" aria-label="反馈与建议">💬 反馈</a>
+<script>
+document.querySelectorAll('.copy-link').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var url = btn.getAttribute('data-url');
+    function done() {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制链接'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else fallback();
+  });
+});
+</script>
+</body>
+</html>

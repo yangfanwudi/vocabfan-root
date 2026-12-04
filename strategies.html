@@ -23,13 +23,15 @@
 <meta property="og:image" content="https://vocabfan.online/assets/og-cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="数独扫雷封面：深色金色数独盘面裂开地雷缺口，标题「数独扫雷 · 填数独·躲地雷」">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="数独技巧：唯一候选、隐性唯一、区块摒除与 X-Wing | 数独扫雷">
 <meta name="twitter:description" content="系统整理数独的六种核心推理技巧（唯一候选、隐性唯一、区块摒除、数对、X-Wing），并给出数独扫雷模式的排雷与铲雷思路。">
 <meta name="twitter:image" content="https://vocabfan.online/assets/og-cover.jpg">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"数独技巧：从唯一候选到 X-Wing（附扫雷模式思路）","description":"系统整理数独的六种核心推理技巧，并给出数独扫雷模式下的排雷与铲雷思路。","inLanguage":"zh-CN","datePublished":"2026-10-28","dateModified":"2026-10-28","author":{"@type":"Organization","name":"数独扫雷"},"mainEntityOfPage":"https://vocabfan.online/strategies.html"}
+{"@context":"https://schema.org","@type":"Article","headline":"数独技巧：从唯一候选到 X-Wing（附扫雷模式思路）","description":"系统整理数独的六种核心推理技巧，并给出数独扫雷模式下的排雷与铲雷思路。","inLanguage":"zh-CN","datePublished":"2026-10-28","dateModified":"2026-12-03","author":{"@type":"Person","name":"yangfanwudi"},"mainEntityOfPage":"https://vocabfan.online/strategies.html"}
 </script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4092161168689297" crossorigin="anonymous"></script>
 </head>
@@ -52,16 +54,19 @@
 <main class="page">
   <p class="crumbs"><a href="index.html">首页</a> / 技巧</p>
   <h1>数独技巧：从唯一候选到 X-Wing</h1>
-  <p class="page-lead">这篇不讲玄学，只讲能一步步落地的推理。前半是通用数独技巧，后半是「数独扫雷」模式专属的排雷思路。</p>
+  <p class="article-meta">2026-10-28 发布 · 2026-12-03 更新 · yangfanwudi · 约 8 分钟</p>
+  <p class="page-lead">这篇不讲玄学，只讲能一步步落地的推理。前半是通用数独技巧（隐性唯一和区块摒除各配一个真实盘面实例），后半是「数独扫雷」模式专属的排雷思路。</p>
 
   <h2>一、唯一候选数（Naked Single）</h2>
   <p>看一个空格：如果同行、同列、同宫已经出现了 8 个不同数字，那么剩下的那个数字就是唯一解。这是最基础、也最不该错过的一招。每填完一个数字，先扫一遍它所在的行、列、宫，看有没有新的唯一候选。</p>
 
   <h2>二、隐性唯一（Hidden Single）</h2>
   <p>在一个宫、一行或一列里，某个数字只有一个格子能放——即使那个格子还有其他候选，这个数字也只能落在这里。隐性唯一比唯一候选更难看见，但它是中盘突破的主要手段。做法是：盯住一个数字（比如 7），看它在每个宫、每行、每列能放的位置。</p>
+  <p><strong>真实盘面实例</strong>（2026-12-03 用站内生成器固定种子 mulberry32(20261203) 生成的困难局开局，见<a href="deadlock-walkthrough.html">死局拆解</a>的同一局）：第 1 列（c0）已有 8、6、1、2、4，缺 3、5、7、9。数字 7 在这一列能放哪？其余三个空格全被堵死：(2,0) 所在的第 3 行已有 7（(2,7)），(4,0) 所在的宫已有 7（(4,2)），(8,0) 所在的宫已有 7（(7,1)）——所以 7 只能落在 (0,0)。妙处在于 (0,0) 自己的候选是 {7,9} 两个：按"唯一候选"根本看不见它，这就是隐性唯一的价值。直接填 (0,0)=7，与解一致（本站生成端已校验唯一解，站内求解器可复核）。</p>
 
   <h2>三、区块摒除（Pointing / Claiming）</h2>
   <p>如果一个数字在某个宫里只能出现在同一行（或同一列）的三个格子内，那么这一行（或列）的其他宫就不能再放这个数字。反过来，如果某数字在一行里只能落在同一个宫，这个宫的其他格子也可以排除它。区块摒除经常能一次性消掉好几个候选。</p>
+  <p><strong>真实盘面实例</strong>（同一局开局）：左上宫里，数字 5 的合法位置恰好是 r2 的三格 (2,0)、(2,1)、(2,2)（宫里其余空格都被行或列里已有的 5 堵住）。5 只能贴着 r2 走，于是 r2 的其余格子不能再放 5：(2,4)、(2,5) 的候选里删掉 5。这个例子还有排雷意义——(2,4) 和 (2,5) 恰好就是本局的两颗雷，往它们填任何数字都会踩雷结束；这个摒除结论帮你把 5 从雷区候选里划掉，虽然判断雷仍要靠红底和铲雷条件。</p>
 
   <h2>四、数对与三数组</h2>
   <p>同一行、列或宫里，两个格子的候选都只剩同样的两个数字（比如 {3,8}），那么这两个数字被这两格“占住”，同区域的其他格子可以排除 3 和 8。三个格子共享三个候选时同理。先找“只剩两个候选”的格子，成本最低。</p>
@@ -96,6 +101,7 @@
     <li><a href="17-clues.html">17 数数独：为什么 17 个提示是极限？</a></li>
     <li><a href="sudoku-minesweeper-difference.html">数独扫雷和普通数独有什么区别？</a></li>
     <li><a href="sudoku-terms.html">数独术语中英对照</a></li>
+    <li><a href="deadlock-walkthrough.html">一局数独扫雷的死局拆解（本文实例盘面）</a></li>
   </ul>
 
   <div class="cta">
@@ -106,11 +112,11 @@
 <footer class="site-footer">
   <div class="site-footer__inner">
     <div>
-      <h4>数独扫雷</h4>
+      <h3>数独扫雷</h3>
       <p>填数独 · 躲地雷。纯前端运行的免费在线小游戏，无需登录，题目每局现场生成。</p>
     </div>
     <div>
-      <h4>玩</h4>
+      <h3>玩</h3>
       <a href="index.html#game">在线游戏</a>
       <a href="how-to-play.html">玩法规则</a>
       <a href="strategies.html">数独技巧</a>
@@ -120,15 +126,16 @@
       <a href="sudoku-terms.html">术语中英对照</a>
     </div>
     <div>
-      <h4>站</h4>
+      <h3>站</h3>
       <a href="all.html">全部作品</a>
       <a href="blog.html">博客</a>
       <a href="about.html">关于本站</a>
       <a href="privacy.html">隐私政策</a>
+      <a href="terms.html">使用条款</a>
       <a href="feedback.html">反馈与建议</a>
     </div>
     <div>
-      <h4>支持</h4>
+      <h3>支持</h3>
       <p>把本站分享给一个喜欢数独的朋友，就是最大的支持。</p>
     </div>
   </div>

@@ -8,11 +8,11 @@
 
 桌面端首页（游戏 + 内容）：
 
-![桌面端首页](assets/screenshots/home-desktop.jpg)
+![桌面端首页](https://cdn.jsdelivr.net/gh/yangfanwudi/vocabfan-root@6e8353fab61b905036a8c2725e6638484b38513c/assets/screenshots/home-desktop.jpg)
 
 移动端首页（390×844）：
 
-![移动端首页](assets/screenshots/home-mobile.jpg)
+![移动端首页](https://cdn.jsdelivr.net/gh/yangfanwudi/vocabfan-root@6e8353fab61b905036a8c2725e6638484b38513c/assets/screenshots/home-mobile.jpg)
 
 ## 本地运行
 
